@@ -2,6 +2,9 @@
 #'
 #' @param facc A `SpatRaster`. Flow accumulation.
 #' @param m_slope A `SpatRaster`. Modified slope, from [modify_slope()].
+#' @param smooth Logical. If `TRUE`, apply the final smoothing of the SAGA Wetness Index:
+#'   a 3 x 3 mean wherever the window holds at least one cell changed by the propagation.
+#'   Use `FALSE` to keep the propagated flow accumulation only. Default `TRUE`.
 #'
 #' @returns
 #' modified flow accumulation
@@ -10,7 +13,10 @@
 #' @examples
 #' # no example
 modify_acc <- function(facc,
-                       m_slope){
+                       m_slope,
+                       smooth = TRUE){
+
+  facc_original <- facc
 
   n_changes <- 1
   iteration <- 0
@@ -41,6 +47,19 @@ modify_acc <- function(facc,
     facc <- facc_mod
 
     cat("\npass ", iteration, " (", n_changes, " > 0)", sep = "")
+
+  }
+
+  # Lissage final de SAGA : moyenne 3 x 3 seulement ou la fenetre contient
+  # au moins une cellule modifiee par la propagation
+  if(smooth){
+
+    modified <- facc > facc_original
+    touched <- terra::focal(modified, w = 3, fun = "max", na.rm = TRUE, na.policy = "omit")
+
+    facc_mean <- terra::focal(facc, w = 3, fun = "mean", na.rm = TRUE, na.policy = "omit")
+
+    facc <- terra::ifel(touched == 1, facc_mean, facc)
 
   }
 

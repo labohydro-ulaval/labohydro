@@ -4,6 +4,8 @@
 #' @param quantiles Numeric vector. Quantiles to compute, between 0 and 1. Use NULL to skip quantiles.
 #' @param error Numeric. RMSE of the LiDAR elevation error, in meters.
 #' @param n_iter Integer vector. Iteration numbers at which a result raster is written.
+#'   Iteration 1 always uses the raw DEM, without random error, so `n_iter = 1` gives the
+#'   flow accumulation of the breached DEM. Iterations 2 and more add a random error.
 #' @param method Character. Flow accumulation algorithm: "md8" (whitebox::wbt_fd8_flow_accumulation)
 #' or "d8" (whitebox::wbt_d8_flow_accumulation).
 #' @param dispersion_statistics Logical. If TRUE, compute the standard deviation (sd) and
@@ -55,12 +57,21 @@ flow_acc_md8_iteration <- function(input,
     dem_error_temp <- tempfile(tmpdir = working_directory, fileext = ".tif")
     dem_breached_temp <- tempfile(tmpdir = working_directory, fileext = ".tif")
 
-    error_raster <- random_raster(raster = dem,
-                               error = error,
-                               seed = i,
-                               radius = error_radius)
+    # Iteration 1 uses the raw DEM (no error), so that n_iter = 1 gives a plain flow accumulation
+    if(i == 1){
 
-    dem_error <- dem + error_raster
+      dem_error <- dem
+
+    } else {
+
+      error_raster <- random_raster(raster = dem,
+                                 error = error,
+                                 seed = i,
+                                 radius = error_radius)
+
+      dem_error <- dem + error_raster
+
+    }
 
     terra::writeRaster(dem_error, dem_error_temp)
 

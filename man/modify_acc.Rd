@@ -4,12 +4,16 @@
 \alias{modify_acc}
 \title{modify_acc}
 \usage{
-modify_acc(facc, m_slope)
+modify_acc(facc, m_slope, smooth = TRUE)
 }
 \arguments{
 \item{facc}{A \code{SpatRaster}. Flow accumulation.}
 
 \item{m_slope}{A \code{SpatRaster}. Modified slope, from \code{\link[=modify_slope]{modify_slope()}}.}
+
+\item{smooth}{Logical. If \code{TRUE}, apply the final smoothing of the SAGA Wetness Index:
+a 3 x 3 mean wherever the window holds at least one cell changed by the propagation.
+Use \code{FALSE} to keep the propagated flow accumulation only. Default \code{TRUE}.}
 }
 \value{
 modified flow accumulation

@@ -8,7 +8,9 @@ topographic_wetness_index(
   drainage_area,
   slope,
   drainage_area_weight = 1,
-  slope_weight = 1
+  slope_weight = 1,
+  slope_off = 0.1,
+  slope_min = 0
 )
 }
 \arguments{
@@ -19,6 +21,12 @@ topographic_wetness_index(
 \item{drainage_area_weight}{Numeric. Weight of the drainage area.}
 
 \item{slope_weight}{Numeric. Weight of the slope.}
+
+\item{slope_off}{Numeric. Offset added to the slope, in degrees, to avoid a division by
+zero on flat cells. Default \code{0.1}, as in the SAGA Wetness Index.}
+
+\item{slope_min}{Numeric. Minimum slope, in degrees, applied after the offset.
+Default \code{0}, as in the SAGA Wetness Index.}
 }
 \value{
 topographic wetness index

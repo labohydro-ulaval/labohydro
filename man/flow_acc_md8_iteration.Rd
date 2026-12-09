@@ -25,7 +25,9 @@ flow_acc_md8_iteration(
 
 \item{error}{Numeric. RMSE of the LiDAR elevation error, in meters.}
 
-\item{n_iter}{Integer vector. Iteration numbers at which a result raster is written.}
+\item{n_iter}{Integer vector. Iteration numbers at which a result raster is written.
+Iteration 1 always uses the raw DEM, without random error, so \code{n_iter = 1} gives the
+flow accumulation of the breached DEM. Iterations 2 and more add a random error.}
 
 \item{method}{Character. Flow accumulation algorithm: "md8" (whitebox::wbt_fd8_flow_accumulation)
 or "d8" (whitebox::wbt_d8_flow_accumulation).}
